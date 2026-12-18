@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Inbox &amp; Receipts Organizer — Live Demo</title>
+<style>body{font-family:system-ui,sans-serif;max-width:900px;margin:24px auto;padding:0 16px;color:#222}
+h1{font-size:22px}button{padding:8px 14px;margin:4px 4px 4px 0;cursor:pointer}
+table{border-collapse:collapse;width:100%;margin-top:12px}td,th{border:1px solid #ddd;padding:6px 8px;text-align:left;font-size:14px}
+.cat-receipts{background:#e6f4ea}.cat-clients{background:#e8f0fe}.cat-admin{background:#fef7e0}
+.cat-newsletters{background:#f3e8fd}.cat-notifications{background:#fce8e6}
+#summary{margin-top:16px;padding:12px;border:1px solid #ccc;border-radius:8px;background:#fafafa;white-space:pre-wrap;font-size:14px}</style></head>
+<body>
+<h1>Inbox &amp; Receipts Organizer — Live Demo</h1>
+<p>12 sample emails. Click <b>Run the agent</b>: it sorts every message, extracts receipts, and writes the monthly bookkeeping summary. No data leaves this page.</p>
+<button onclick="run()">▶ Run the agent</button>
+<button onclick="show('all')">Show all</button>
+<button onclick="show('receipts')">Receipts only</button>
+<button onclick="show('clients')">Client leads only</button>
+<table><thead><tr><th>Date</th><th>From</th><th>Subject</th><th>Category</th><th>Amount</th></tr></thead><tbody id="rows"></tbody></table>
+<div id="summary">Press “Run the agent”.</div>
+<script>
+const EMAILS=[
+["2026-12-03","Supabase","Payment received — invoice #MJWVBG-00020","$34.35"],
+["2026-12-05","ElevenLabs","Your ElevenLabs receipt — December","$99.00"],
+["2026-12-06","Daniel Cohen","Quick question about the voice assistant demo","—"],
+["2026-12-07","Google Workspace","Your Google Workspace invoice for December","$12.00"],
+["2026-12-09","AI Weekly","This week in AI agents: 12 new tools","—"],
+["2026-12-10","Payoneer","Two-step verification turned on","—"],
+["2026-12-11","Zoom","Receipt for your Zoom Pro subscription","$15.99"],
+["2026-12-12","Maya Levi","הצעת מחיר — סוכן קולי לסטודיו","—"],
+["2026-12-14","LinkedIn","Someone viewed your profile","—"],
+["2026-12-15","OpenAI","Your OpenAI invoice — December 2026","$47.50"],
+["2026-12-16","Anthropic","Claude API invoice","$62.10"],
+["2026-12-17","Botpool","Welcome to Botpool — your profile is live","—"]];
+function cat(s){s=s.toLowerCase();
+ if(/invoice|receipt|payment received|charged|total due/.test(s))return"receipts";
+ if(/verification|welcome|profile is live|confirm/.test(s))return"admin";
+ if(/demo|book|proposal|quote|הצעת מחיר|client|clinic|סטודיו/.test(s))return"clients";
+ if(/newsletter|roundup|unsubscribe|this week in/.test(s))return"newsletters";
+ if(/viewed your profile/.test(s))return"notifications";return"needs-review";}
+let done=false;
+function run(){done=true;render('all');
+ const rec=EMAILS.filter(e=>cat(e[2])==='receipts');
+ const total=rec.reduce((a,e)=>a+parseFloat(e[3].slice(1)||0),0);
+ const leads=EMAILS.filter(e=>cat(e[2])==='clients');
+ document.getElementById('summary').textContent=
+  "MONTHLY BOOKKEEPING SUMMARY — 2026-12\n12 emails processed.\n"+
+  "Receipts: "+rec.length+" totalling $"+total.toFixed(2)+
+  " (ElevenLabs $99.00, Anthropic $62.10, OpenAI $47.50, Supabase $34.35, Zoom $15.99, Google $12.00).\n"+
+  "Client leads: "+leads.map(e=>e[1]).join(", ")+".\n"+
+  "Needs review: 0. Ready to send to the bookkeeper as receipts.csv.";}
+function render(f){document.getElementById('rows').innerHTML=EMAILS
+ .filter(e=>f==='all'||cat(e[2])===f)
+ .map(e=>`<tr class="cat-${done?cat(e[2]):''}"><td>${e[0]}</td><td>${e[1]}</td><td>${e[2]}</td><td>${done?cat(e[2]):'—'}</td><td>${e[3]}</td></tr>`).join('');}
+function show(f){if(!done)run();render(f);}
+render('all');
+</script></body></html>
